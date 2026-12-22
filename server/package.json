@@ -1,0 +1,19 @@
+{
+  "name": "krikbuzz-live-server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --disable-warning=ExperimentalWarning --watch src/index.js",
+    "start": "node --disable-warning=ExperimentalWarning src/index.js",
+    "test": "node --disable-warning=ExperimentalWarning --test tests/cricketEngine.test.js tests/predictions.test.js tests/ai.test.js tests/contract.test.js",
+    "test:load": "node --disable-warning=ExperimentalWarning tests/load.test.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "ioredis": "^5.4.2",
+    "ws": "^8.18.0"
+  }
+}
