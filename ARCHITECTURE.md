@@ -6,6 +6,7 @@ Krikbuzz Live is a mobile-first real-time cricket match centre built using React
 
 It provides live scores, ball-by-ball updates, predictions, leaderboard, fan chat, AI commentary and Ask the Match.
 
+
 ## 2. High-Level Architecture
 
 ```mermaid
@@ -22,8 +23,10 @@ flowchart TD
     H --> F
     H --> E
     C --> I[AI Service]
-    ```
-    ## 3. Technology Stack
+```
+
+## 3. Technology Stack
+
 
 - Frontend: React, TypeScript, Vite.
 - Backend: Node.js and Express.
