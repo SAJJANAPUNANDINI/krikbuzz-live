@@ -1,20 +1,18 @@
-@'
 # Krikbuzz Live – System Architecture
 
-## 1. System Overview
+## 1. Overview
 
 Krikbuzz Live is a mobile-first real-time cricket match centre built using React, Node.js, Express, SQLite, WebSockets and Redis Pub/Sub.
 
-The application provides live scores, ball-by-ball updates, predictions, a leaderboard, fan chat, AI commentary and Ask the Match.
+It provides live scores, ball-by-ball updates, predictions, leaderboard, fan chat, AI commentary and Ask the Match.
 
 ## 2. High-Level Architecture
 
 ```mermaid
 flowchart TD
-    A[React Web Client / PWA] -->|REST API| B[Nginx Load Balancer]
-    A -->|WebSocket| B
-    B --> C[App Instance 1]
-    B --> D[App Instance 2]
+    A[React Web Client] --> B[Nginx Load Balancer]
+    B --> C[Node App Instance 1]
+    B --> D[Node App Instance 2]
     C --> E[Redis Pub/Sub]
     D --> E
     C --> F[SQLite Database]
@@ -24,4 +22,67 @@ flowchart TD
     H --> F
     H --> E
     C --> I[AI Service]
-    D --> I
+    ```
+    ## 3. Technology Stack
+
+- Frontend: React, TypeScript, Vite.
+- Backend: Node.js and Express.
+- Real-time communication: WebSockets.
+- Database: SQLite with WAL mode.
+- Messaging: Redis Pub/Sub.
+- Load balancing: Nginx.
+- Deployment: Docker and Docker Compose.
+- AI: Configurable AI providers with deterministic grounded fallback.
+
+## 4. Main Components
+
+### Web Client
+Displays live scoreboard, ball feed, predictions, leaderboard, chat, Ask the Match and full scorecard.
+
+### API and Authentication
+Handles signup, login, JWT authentication, roles, matches, predictions and chat.
+
+### Cricket Engine and Simulator
+Generates demo match deliveries, calculates cricket statistics and assigns increasing sequence numbers.
+
+### WebSocket Hub
+Distributes ball events and replays missed deliveries to reconnecting clients in sequence order.
+
+### Redis Pub/Sub
+Distributes match events between application instances.
+
+### Persistent Storage
+SQLite stores user details, deliveries, predictions, chat messages and innings summaries.
+
+### AI Service
+Supports asynchronous commentary, grounded match questions, chat moderation and innings summaries.
+
+## 5. Important Data Flows
+
+- Live Ball: Simulator → Cricket Engine → SQLite → Pub/Sub → WebSocket → Frontend.
+- Reconnection: Client sends its last sequence number; server replays missed balls in ascending order.
+- Ask the Match: Question → Scope validation → Stored match facts → Answer generation → Numeric grounding validation.
+
+## 6. Security
+
+- Scrypt password hashing with random salts.
+- JWT bearer authentication.
+- Server-side role enforcement.
+- Chat rate limiting.
+- AI moderation and grounded-answer validation.
+
+## 7. Testing
+
+- 11 automated tests passed.
+- Frontend production build passed.
+- Local 50-client WebSocket load test passed.
+- Reconnect replay test passed.
+- Docker, Redis and Nginx connectivity checked locally.
+
+Cross-instance live WebSocket delivery and 100,000 concurrent users have not been independently load-tested.
+
+## 8. Scalability and Trade-offs
+
+SQLite single-writer throughput and WebSocket gateway capacity are potential bottlenecks at very high concurrency.
+
+Future improvements include PostgreSQL, Redis-backed scorecard snapshots, horizontally scaled WebSocket gateways, event streaming and CDN caching.
