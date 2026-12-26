@@ -343,15 +343,25 @@ export function createDatabase(dbPath) {
     },
 
     ensureAdminUser({ email, name, passwordHash }) {
-      const existing = repo.findUserByEmail(email, false);
-      if (existing) {
-        if (existing.role !== 'admin') {
-          db.prepare(`UPDATE users SET role = 'admin' WHERE id = ?`).run(existing.id);
-        }
-        return { ...existing, role: 'admin' };
-      }
-      return repo.createUser({ email, name, passwordHash, role: 'admin' });
-    },
+  const existing = repo.findUserByEmail(email, false);
+
+  if (existing) {
+    db.prepare(`
+      UPDATE users
+      SET name = ?, password_hash = ?, role = 'admin'
+      WHERE id = ?
+    `).run(name.trim(), passwordHash, existing.id);
+
+    return { ...existing, name: name.trim(), role: 'admin' };
+  }
+
+  return repo.createUser({
+    email,
+    name,
+    passwordHash,
+    role: 'admin'
+  });
+},
 
     // --- Matches ---
     upsertMatch(match) {
