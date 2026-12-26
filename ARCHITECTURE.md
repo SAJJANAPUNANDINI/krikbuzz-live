@@ -57,6 +57,41 @@ Distributes match events between application instances.
 ### Persistent Storage
 SQLite stores user details, deliveries, predictions, chat messages and innings summaries.
 
+
+### Database Data Model
+
+The application uses SQLite with WAL mode for persistent storage.
+
+The main database tables are:
+
+1. **users** – Stores user ID, email, name, password hash, role and creation timestamp.
+2. **matches** – Stores match details, teams, venue, format, status, current cycle and last sequence number.
+3. **balls** – Stores every delivery, including sequence number, innings, over, batter, bowler, runs, extras, wickets and commentary.
+4. **predictions** – Stores user predictions, innings, over, selected bucket, actual runs and awarded points.
+5. **chat_messages** – Stores match chat messages, user information, message text and timestamp.
+6. **innings_summaries** – Stores AI-generated innings summaries and three highlights.
+
+#### Entity Relationship Diagram
+
+```mermaid
+erDiagram
+    MATCHES ||--o{ BALLS : contains
+    MATCHES ||--o{ PREDICTIONS : receives
+    USERS ||--o{ PREDICTIONS : submits
+    MATCHES ||--o{ CHAT_MESSAGES : contains
+    MATCHES ||--o{ INNINGS_SUMMARIES : produces
+```
+
+#### Data Integrity
+
+- Every ball has a unique sequence number within its match.
+- Predictions enforce one entry per user, match cycle, innings and over.
+- Foreign keys connect balls and predictions to their matches.
+- Predictions are linked to users.
+- SQLite transactions maintain consistent score updates.
+- Passwords are stored as secure hashes rather than plaintext.
+
+
 ### AI Service
 Supports asynchronous commentary, grounded match questions, chat moderation and innings summaries.
 
