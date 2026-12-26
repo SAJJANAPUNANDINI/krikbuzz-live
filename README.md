@@ -60,9 +60,18 @@ npm run build
 npm start
 ```
 
-Default seeded admin credentials (override in `.env`):
-- Email: `admin@krikbuzz.live`
-- Password: `AdminChangeMe!2026`
+### Admin Account Configuration
+
+The admin account is provisioned using server-side environment variables.
+
+- `ADMIN_EMAIL` – Admin account email address.
+- `ADMIN_PASSWORD` – Strong, unique admin password.
+
+For production deployments, configure these values securely in the hosting platform.
+
+Never commit actual admin credentials or passwords to GitHub.
+
+Public signups are assigned the fan role by default. Administrative privileges are enforced by the backend.
 
 ### Multi-Instance Demo with Redis Pub/Sub (G1)
 ```bash
@@ -80,6 +89,22 @@ npm run test:load
 ```
 
 ---
+## ✅ Feature Status
+
+| Feature | Status |
+|---|---|
+| Authentication and roles | Implemented |
+| Live scoreboard and ball feed | Implemented |
+| WebSocket replay | Implemented and locally tested |
+| Predictions and leaderboard | Implemented |
+| Fan chat and rate limiting | Implemented |
+| Grounded Ask the Match | Implemented |
+| AI commentary | Deterministic fallback active in current deployment |
+| External LLM integration | Provider configuration supported |
+| Redis multi-instance scaling | Supported in Docker Compose |
+| PWA and offline scorecard | Implemented |
+
+The deployed Railway instance currently uses in-memory Pub/Sub. Redis multi-instance production fan-out has not yet been verified.
 
 ## 📡 API & WebSocket Contract
 
@@ -119,3 +144,16 @@ Each ball is committed to SQLite with an atomic per-match monotonic `seq` before
 2. **Single-node WebSocket fan-out CPU & JSON serialization**: Right now each event is serialized per room, and 100k sockets on one Node process hits event-loop/FD limits. Shard across ~20–40 stateless WS gateway nodes (or edge/uWebSockets/Go/Rust gateways) subscribed to **Redis Pub/Sub / Kafka / NATS**, serialize the JSON frame **once per node**, and use tiered fan-out (pubsub relays) + backpressure dropping on slow mobile clients (relying on `?since=<seq>` catch-up).
 3. **REST thundering herd on reconnect / page load**: Put a **CDN** (`Cache-Control: s-maxage=1`) in front of `GET /api/matches`, `GET /api/matches/:id/leaderboard`, and replay chunks (`GET /balls?since=<seq>`), and add jittered exponential backoff on WebSocket reconnects.
 4. **LLM API rate limits / cost**: Cache identical **Ask the Match** questions per `(matchId, lastSeq)` and generate ball commentary once centrally per delivery (never per fan!).
+## 🤖 AI Usage Log
+
+AI assistance was used during development for debugging,
+code review, documentation improvement and architecture discussion.
+
+The application includes grounded AI functionality with
+scope validation and numeric verification.
+
+The current deployed version uses a deterministic grounded
+fallback because an external LLM provider is not configured.
+
+All implementation decisions, testing and final code
+verification were reviewed by the project developer.
